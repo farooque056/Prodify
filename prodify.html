@@ -1,0 +1,3382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prodify - Productivity Tracker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: url('https://img.freepik.com/free-vector/white-abstract-wallpaper_23-2148830026.jpg?t=st=1738215454~exp=1738219054~hmac=bd297016233097097321fe421820ab42c167093c419cd60ff71b19d65a37d9bd&w=1380') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .main-content {
+            width: 95%;
+            max-width: 1400px;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 600;
+        }
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 12px 20px;
+            background: linear-gradient(145deg, #28a745, #218838);
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .btn-blue {
+            background: linear-gradient(145deg, #007bff, #0056b3);
+        }
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 25px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+        th {
+            background: linear-gradient(145deg, #007bff, #0056b3);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tr:hover {
+            background-color: #f1f3f5;
+        }
+        .filters {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            width: 300px;
+            display: none;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .filters-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        .close-filters {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 0 5px;
+            line-height: 1;
+        }
+        .close-filters:hover {
+            color: #dc3545;
+        }
+        .filters-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .filter-group label {
+            color: #495057;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .filter-group input,
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+        }
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .date-range span {
+            color: #6c757d;
+        }
+        .calendar-filter {
+            flex: 1;
+        }
+        @media (max-width: 768px) {
+            .filters {
+                width: 90%;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+        }
+        .search-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #007bff, #0056b3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .search-button:hover {
+            transform: scale(1.1);
+        }
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            min-width: 400px;
+        }
+        .popup h3 {
+            margin: 0 0 20px;
+            color: #2c3e50;
+            font-size: 1.5em;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        .refresh-button {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(145deg, #00bcd4, #0097a7);
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        .refresh-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                width: 100%;
+                padding: 15px;
+            }
+            .filters {
+                width: 90%;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+        .client-details {
+            margin-top: 20px;
+            display: none;
+        }
+        .summary-container, .chart-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            margin-top: 20px;
+        }
+        .chart-container {
+            width: 50%;
+        }
+        .summary {
+            width: 50%;
+        }
+        .highlight {
+            background-color: blue;
+            color: white;
+        }
+        .add-task-icon {
+            font-size: 24px;
+            color: #28a745;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            text-align: center;
+        }
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+        .clear-icon {
+            cursor: pointer;
+            color: red;
+            margin-left: 10px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            min-width: 400px;
+        }
+
+        .modal h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+
+        .modal .form-group {
+            margin-bottom: 15px;
+        }
+
+        .modal label {
+            display: block;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+
+        .modal select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: white;
+            font-size: 14px;
+        }
+
+        .modal select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .modal .btn {
+            margin: 5px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+        /* Receipt Styles */
+        .payment-history {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        .payment-history h3 {
+            color: #495057;
+            font-size: 16px;
+            margin: 0 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .history-table {
+            width: 100%;
+            font-size: 14px;
+        }
+        .history-row {
+            display: grid;
+            grid-template-columns: auto auto auto;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+        .history-row:last-child {
+            border-bottom: none;
+        }
+        .history-date, .history-amount, .history-method {
+            color: #495057;
+        }
+        .history-amount {
+            text-align: right;
+        }
+        .history-method {
+            text-align: center;
+        }
+        .payment-dialog {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            width: 320px;
+        }
+        .payment-dialog h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        .payment-form-group {
+            margin-bottom: 15px;
+        }
+        .payment-form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-size: 14px;
+        }
+        .payment-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .payment-input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+        .payment-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .payment-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .payment-btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .payment-btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .payment-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        .receipt-type-selector {
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .receipt-type-selector label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-size: 14px;
+        }
+        @media print {
+            .print-section {
+                display: block;
+                width: 100%;
+                padding: 20px;
+            }
+            .print-section * {
+                visibility: visible;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+            }
+            .print-receipt {
+                width: 100%;
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 40px;
+            }
+            .print-header {
+                text-align: center;
+                margin-bottom: 30px;
+            }
+            .print-logo {
+                font-size: 32px;
+                color: #007bff;
+                margin-bottom: 10px;
+            }
+            .print-details {
+                margin: 20px 0;
+                padding: 20px;
+                border: 1px solid #dee2e6;
+            }
+            .print-row {
+                display: flex;
+                justify-content: space-between;
+                margin: 10px 0;
+                padding: 5px 0;
+            }
+            .print-history {
+                margin: 20px 0;
+                border: 1px solid #dee2e6;
+                padding: 20px;
+            }
+            .print-history-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr 1fr;
+                padding: 8px 0;
+                border-bottom: 1px dashed #dee2e6;
+            }
+            .print-total {
+                margin-top: 30px;
+                border-top: 2px solid #007bff;
+                padding-top: 20px;
+            }
+            .print-footer {
+                margin-top: 40px;
+                text-align: center;
+                border-top: 1px solid #dee2e6;
+                padding-top: 20px;
+            }
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .payment-history {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .payment-history th,
+        .payment-history td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .payment-history th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .payment-history tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 3px;
+        }
+
+        .btn-small i {
+            margin-right: 5px;
+        }
+
+        .summary-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .summary-filters {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .summary-filters select {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .summary-card h4 {
+            color: #6c757d;
+            margin: 0 0 10px 0;
+            font-size: 14px;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .summary-chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .summary-table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+            color: #495057;
+        }
+
+        .summary-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .summary-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .client-info-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .client-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+
+        .client-selector select {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 200px;
+        }
+
+        .client-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card h4 {
+            color: #6c757d;
+            margin: 0 0 10px 0;
+            font-size: 14px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .balance-card {
+            background: #e8f5e9;
+        }
+
+        .balance-card h4 {
+            color: #2e7d32;
+        }
+
+        .balance-card .stat-value {
+            color: #2e7d32;
+        }
+
+        .payment-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .payment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .payment-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+
+        .payment-table-container {
+            overflow-x: auto;
+        }
+
+        .payment-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .payment-table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .payment-table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+            color: #495057;
+        }
+
+        .payment-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .payment-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-danger {
+            background: linear-gradient(145deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.2);
+        }
+
+        .btn-blue {
+            background: linear-gradient(145deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-blue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .client-stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .client-selector {
+                flex-direction: column;
+            }
+
+            .client-selector select {
+                width: 100%;
+            }
+
+            .payment-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="untitled://untitled/saveLoadService.js"></script>
+    <!-- Firebase SDKs via CDN (for browser usage) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-analytics-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    <div class="main-content">
+        <h1>Prodify</h1>
+        <div class="button-group">
+            <button class="btn" onclick="showClientPopup()">Download Invoice</button> 
+            <button class="btn btn-download-summary" onclick="showSummaryPopup()">Download Summary</button>
+            <button class="btn" onclick="downloadBackup()">Download Backup</button>
+            <input type="file" id="loadBackupInput" style="display: none;" onchange="loadBackup(event)">
+            <button class="btn" onclick="document.getElementById('loadBackupInput').click()">Load Backup</button>
+            <select id="clientFilter" onchange="filterTasksByClient()">
+                <option value="">Filter by Client</option>
+            </select>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Shot Name</th>
+                    <th>Frame Count</th>
+                    <th>Seconds</th>
+                    <th>Bid</th>
+                    <th>Per Sec/Bid Amount</th>
+                    <th>Shot Amount</th>
+                    <th>Status</th>
+                    <th>ETA</th>
+                    <th>Client Name</th>
+                    <th>Project Name</th>
+                    <th>Feedback</th>
+                    <th>Paid</th>
+                </tr>
+            </thead>
+            <tbody id="taskTable">
+            </tbody>
+        </table>
+        <span class="add-task-icon" onclick="addTask()">+</span>
+        <h3>Client Info</h3>
+        <div class="client-info-container">
+            <div class="client-selector">
+                <select id="clientDropdown" onchange="updateClientInfo()">
+                    <option value="">No Selection</option>
+                </select>
+                <button class="btn btn-danger" onclick="deleteClient()">Delete Client</button>
+            </div>
+            <div class="client-details" id="clientDetails">
+                <div class="client-stats-grid">
+                    <div class="stat-card">
+                        <h4>Total Shots</h4>
+                        <div class="stat-value" id="clientTotalShots">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Total Frames</h4>
+                        <div class="stat-value" id="clientTotalFrames">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Total Seconds</h4>
+                        <div class="stat-value" id="clientTotalSeconds">0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Total Bid</h4>
+                        <div class="stat-value" id="clientTotalBid">0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Total Amount</h4>
+                        <div class="stat-value" id="clientTotalAmount">0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Paid Amount</h4>
+                        <div class="stat-value" id="clientPaidAmount">0.00</div>
+                    </div>
+                    <div class="stat-card balance-card">
+                        <h4>Balance Amount</h4>
+                        <div class="stat-value" id="clientBalanceAmount">0.00</div>
+                    </div>
+                </div>
+                <div class="payment-section">
+                    <div class="payment-header">
+                        <h3>Payment Details</h3>
+                        <button class="btn btn-blue" onclick="addPayment()">Add Payment</button>
+                    </div>
+                    <div class="payment-table-container">
+                        <table id="paymentTable" class="payment-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="summary-container">
+            <div class="summary-header">
+                <h2>Summary</h2>
+                <div class="summary-filters">
+                    <select id="summaryYear" onchange="updateFilteredSummary()">
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                        <option value="2020">2020</option>
+                    </select>
+                    <select id="summaryMonth" onchange="updateFilteredSummary()">
+                        <option value="all">All Months</option>
+                        <option value="0">January</option>
+                        <option value="1">February</option>
+                        <option value="2">March</option>
+                        <option value="3">April</option>
+                        <option value="4">May</option>
+                        <option value="5">June</option>
+                        <option value="6">July</option>
+                        <option value="7">August</option>
+                        <option value="8">September</option>
+                        <option value="9">October</option>
+                        <option value="10">November</option>
+                        <option value="11">December</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h4>Total Frames</h4>
+                    <div class="value" id="totalFrames">0</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Total Seconds</h4>
+                    <div class="value" id="totalSeconds">0.00</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Total Shots</h4>
+                    <div class="value" id="totalShots">0</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Total Amount</h4>
+                    <div class="value" id="totalAmount">₹0.00</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Total Bid</h4>
+                    <div class="value" id="totalBid">₹0.00</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Advance Payment</h4>
+                    <div class="value" id="totalAdvancePayment">₹0.00</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Balance Amount</h4>
+                    <div class="value" id="totalBalanceAmount">₹0.00</div>
+                </div>
+            </div>
+
+            <div class="summary-chart-container">
+                <canvas id="summaryChart"></canvas>
+            </div>
+
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Total Amount</th>
+                        <th>Advance Payment</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryTableBody">
+                </tbody>
+            </table>
+        </div>
+        <div class="help-section">
+            <button class="btn btn-blue" onclick="downloadUserGuide()">Help</button>
+        </div>
+    </div>
+    <div class="clocks-container">
+    </div>
+    <div class="modal" id="clientPopup">
+        <div class="modal-content">
+            <h3>Generate Invoice</h3>
+            <div class="form-group">
+                <label for="popupClientDropdown">Client:</label>
+                <select id="popupClientDropdown" onchange="updateProjectDropdown()">
+                    <option value="">Select Client</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="popupProjectDropdown">Project (Optional):</label>
+                <select id="popupProjectDropdown">
+                    <option value="">All Projects</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <button onclick="downloadPDF()" class="btn btn-blue">Generate Invoice</button>
+                <button onclick="closeClientPopup()" class="btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <div class="popup" id="summaryPopup">
+        <h3>Download Summary</h3>
+        <button class="btn btn-blue" onclick="setLastYear()">Last Year</button>
+        <label for="chooseMonth">Choose Month:</label>
+        <input type="month" id="chooseMonth" onchange="setChooseMonth()">
+        <label for="customStartDate">Custom Start Date:</label>
+        <input type="date" id="customStartDate">
+        <label for="customEndDate">Custom End Date:</label>
+        <input type="date" id="customEndDate">
+        <button class="btn" onclick="downloadFilteredSummary()">Download</button>
+        <button class="btn" onclick="cancelSummaryDownload()">Cancel</button>
+    </div>
+    <div class="overlay" id="summaryOverlay"></div>
+    <div class="popup" id="savePopup">
+        <h3>Save Options</h3>
+        <label for="localPath">Local Path:</label>
+        <input type="text" id="localPath" placeholder="Enter local path">
+        <label for="cloudPath">Cloud Path:</label>
+        <input type="text" id="cloudPath" placeholder="Enter cloud path">
+        <button class="btn" onclick="saveData()">Save</button>
+        <button class="btn" onclick="cancelSave()">Cancel</button>
+    </div>
+    <div class="overlay" id="saveOverlay"></div>
+    <div class="popup" id="errorPopup">
+        <h3>Error</h3>
+        <p id="errorMessage"></p>
+        <button class="btn" onclick="closeErrorPopup()">Close</button>
+    </div>
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Select Client for Invoice</h3>
+            </div>
+            <div class="modal-body">
+                <select id="modalClientSelect">
+                    <option value="">Select a client...</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="cancel-btn" onclick="closeInvoiceModal()">Cancel</button>
+                <button class="download-btn" onclick="generateInvoice()">Download</button>
+            </div>
+        </div>
+    </div>
+    <div class="payment-dialog" id="paymentForm">
+        <h3>Add Payment</h3>
+        <form id="addPaymentForm">
+            <div class="payment-form-group">
+                <label for="paymentDate">Payment Date</label>
+                <input type="date" id="paymentDate" class="payment-input" required>
+            </div>
+            <div class="payment-form-group">
+                <label for="paymentAmount">Amount</label>
+                <input type="number" id="paymentAmount" class="payment-input" step="0.01" required>
+            </div>
+            <div class="payment-form-group">
+                <label for="paymentCurrency">Currency</label>
+                <select id="paymentCurrency" class="payment-input">
+                    <option value="INR">INR</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                </select>
+            </div>
+            <div class="payment-form-group">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" class="payment-input">
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                    <option value="UPI">UPI</option>
+                </select>
+            </div>
+            <div class="payment-actions">
+                <button type="button" class="payment-btn payment-btn-secondary" onclick="closePaymentDialog()">Cancel</button>
+                <button type="submit" class="payment-btn payment-btn-primary">Add Payment</button>
+            </div>
+        </form>
+    </div>
+    <div id="paymentHistoryModal" class="modal">
+        <div class="modal-content">
+            <h3>Payment History</h3>
+            <div class="form-group">
+                <label for="historyClientDropdown">Select Client:</label>
+                <select id="historyClientDropdown" onchange="displayPaymentHistory()">
+                    <option value="">Select Client</option>
+                </select>
+            </div>
+            <table id="paymentHistoryTable" class="payment-history">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Currency</th>
+                        <th>Method</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <button onclick="closePaymentHistory()" class="btn">Close</button>
+        </div>
+    </div>
+    <script>
+        let clients = {};
+        let tasks = [];
+        let summaryChart;
+
+        // Load saved data on startup
+        function loadDataFromLocal() {
+            try {
+                // Load clients data with payment details
+                const savedClientsData = localStorage.getItem('clientsData');
+                if (savedClientsData) {
+                    const parsedData = JSON.parse(savedClientsData);
+                    Object.keys(parsedData).forEach(clientName => {
+                        clients[clientName] = {
+                            totalAmount: parsedData[clientName].totalAmount || 0,
+                            paidAmount: parsedData[clientName].paidAmount || 0,
+                            payments: parsedData[clientName].payments || [],
+                            lastUpdated: parsedData[clientName].lastUpdated
+                        };
+                    });
+                }
+
+                // Load tasks data
+                const savedTasks = localStorage.getItem('tasks');
+                if (savedTasks) {
+                    tasks = JSON.parse(savedTasks);
+                    const taskTable = document.getElementById("taskTable");
+                    taskTable.innerHTML = ''; // Clear existing tasks
+                    tasks.forEach(task => {
+                        const row = taskTable.insertRow();
+                        row.innerHTML = `
+                            <td><input type='text' placeholder='Shot Name' value='${task.shotName || ''}'></td>
+                            <td><input type='number' value='${task.frameCount || ''}'></td>
+                            <td><span class='secOutput'>${task.seconds || '0.00'}</span></td>
+                            <td><input type='number' value='${task.bid || ''}'></td>
+                            <td><span class='perSecBid'>${task.perSecBid || '0.00'}</span></td>
+                            <td><span class='amountOutput'>${parseFloat(task.amount).toFixed(2)}</span></td>
+                            <td></td>
+                            <td><input type='date' value='${task.eta || ''}'></td>
+                            <td><input type='text' value='${task.clientName || ''}'></td>
+                            <td><input type='text' value='${task.projectName || ''}'></td>
+                            <td><input type='text' value='${task.feedback || ''}'></td>
+                            <td><input type='checkbox' title='Mark as Paid' onchange='updateSummary()'></td>
+                        `;
+                    });
+                }
+
+                // Update client filter dropdown after loading data
+                updateClientFilterDropdown();
+            } catch (e) {
+                console.error('Error loading data:', e);
+                clients = {};
+                tasks = [];
+            }
+        }
+
+        // Save data periodically
+        function saveDataToLocal() {
+            try {
+                // Save clients data with payment details
+                const clientsData = {};
+                Object.keys(clients).forEach(clientName => {
+                    if (clients[clientName]) {
+                        clientsData[clientName] = {
+                            totalAmount: clients[clientName].totalAmount || 0,
+                            paidAmount: clients[clientName].paidAmount || 0,
+                            payments: clients[clientName].payments || [],
+                            lastUpdated: new Date().toISOString()
+                        };
+                    }
+                });
+                localStorage.setItem('clientsData', JSON.stringify(clientsData));
+
+                // Save tasks data
+                const taskTable = document.getElementById("taskTable");
+                const tasks = [];
+                taskTable.querySelectorAll('tr').forEach(row => {
+                    let cells = row.cells;
+                    if (cells && cells.length > 0) {
+                        tasks.push({
+                            shotName: cells[0].querySelector("input").value,
+                            frameCount: cells[1].querySelector("input").value,
+                            seconds: cells[2].querySelector(".secOutput").textContent,
+                            bid: cells[3].querySelector("input").value,
+                            perSecBid: cells[4].querySelector(".perSecBid").textContent,
+                            amount: parseFloat(cells[5].querySelector(".amountOutput").textContent).toFixed(2),
+                            status: cells[6].querySelector("select").value,
+                            eta: cells[7].querySelector("input").value,
+                            clientName: cells[8].querySelector("input").value,
+                            projectName: cells[9].querySelector("input").value,
+                            feedback: cells[10].querySelector("input").value,
+                            paid: cells[11].querySelector("input[type=checkbox]").checked
+                        });
+                    }
+                });
+                localStorage.setItem('tasks', JSON.stringify(tasks));
+            } catch (e) {
+                console.error('Error saving data:', e);
+            }
+        }
+
+        // Initialize data and set up auto-save
+        window.addEventListener('load', function() {
+            loadPaymentData(); // Load payment data first
+            loadDataFromLocal();
+            updateClientDropdown();
+            updateClientFilterDropdown(); // Ensure client filter is updated
+            updateSummary();
+            setupAutoSave();
+        });
+
+        function addTask(duplicateLastTask = false) {
+            let table = document.getElementById("taskTable");
+            let row = table.insertRow();
+            
+            // Add data-row attribute to identify the row
+            row.setAttribute('data-row', 'task-row');
+            
+            let shotName = row.insertCell(0);
+            let frameCount = row.insertCell(1);
+            let seconds = row.insertCell(2);
+            let bid = row.insertCell(3);
+            let perSecBidAmount = row.insertCell(4);
+            let shotAmount = row.insertCell(5);
+            let status = row.insertCell(6);
+            let eta = row.insertCell(7);
+            let client = row.insertCell(8);
+            let projectName = row.insertCell(9);
+            let feedback = row.insertCell(10);
+            let paid = row.insertCell(11);
+
+            // Get values from last row if duplicating
+            let lastRowValues = {};
+            if (duplicateLastTask && table.rows.length > 1) {
+                const lastRow = table.rows[table.rows.length - 2];
+                lastRowValues = {
+                    shotName: lastRow.cells[0].querySelector("input").value,
+                    frameCount: lastRow.cells[1].querySelector("input").value,
+                    bid: lastRow.cells[3].querySelector("input").value,
+                    perSecBidAmount: lastRow.cells[4].querySelector("input").value,
+                    status: lastRow.cells[6].querySelector("select").value,
+                    eta: lastRow.cells[7].querySelector("input").value,
+                    client: lastRow.cells[8].querySelector("input").value,
+                    projectName: lastRow.cells[9].querySelector("input").value,
+                    feedback: lastRow.cells[10].querySelector("input").value
+                };
+            }
+
+            shotName.innerHTML = `<input type='text' placeholder='Shot Name' oninput='updateSummary()' value='${duplicateLastTask ? lastRowValues.shotName : ''}'>`;
+            frameCount.innerHTML = `<input type='number' oninput='calculateSec(this); updateSummary()' value='${duplicateLastTask ? lastRowValues.frameCount : ''}'>`;
+            seconds.innerHTML = `<span class='secOutput'>0</span>`;
+            bid.innerHTML = `<input type='number' placeholder='Bid' oninput='calculateAmount(this); updateSummary()' value='${duplicateLastTask ? lastRowValues.bid : ''}'>`;
+            perSecBidAmount.innerHTML = `<input type='number' placeholder='Amount' oninput='calculateAmount(this); updateSummary()' value='${duplicateLastTask ? lastRowValues.perSecBidAmount : ''}'>`;
+            shotAmount.innerHTML = `<span class='amountOutput'>0</span>`;
+            status.innerHTML = `<select>
+                                    <option value='notstarted' ${duplicateLastTask && lastRowValues.status === 'notstarted' ? 'selected' : ''}>Not Started</option>
+                                    <option value='inprogress' ${duplicateLastTask && lastRowValues.status === 'inprogress' ? 'selected' : ''}>In Progress</option>
+                                    <option value='feedback' ${duplicateLastTask && lastRowValues.status === 'feedback' ? 'selected' : ''}>Awaiting Feedback</option>
+                                    <option value='kb' ${duplicateLastTask && lastRowValues.status === 'kb' ? 'selected' : ''}>KB</option>
+                                    <option value='delayed' ${duplicateLastTask && lastRowValues.status === 'delayed' ? 'selected' : ''}>Delayed</option>
+                                    <option value='approved' ${duplicateLastTask && lastRowValues.status === 'approved' ? 'selected' : ''}>Approved</option>
+                                </select>`;
+            eta.innerHTML = `<input type='date' value='${duplicateLastTask ? lastRowValues.eta : ''}'>`;
+            client.innerHTML = `<input type='text' placeholder='Client Name' oninput='updateClientDropdown(); updateSummary()' value='${duplicateLastTask ? lastRowValues.client : ''}'>`;
+            projectName.innerHTML = `<input type='text' placeholder='Project Name' oninput='updateSummary()' value='${duplicateLastTask ? lastRowValues.projectName : ''}'>`;
+            feedback.innerHTML = `<input type='text' placeholder='Feedback' value='${duplicateLastTask ? lastRowValues.feedback : ''}'>`;
+            paid.innerHTML = `<input type='checkbox' title='Mark as Paid' onchange='updateSummary()'>`;
+
+            // If duplicating, trigger calculations
+            if (duplicateLastTask) {
+                calculateSec(frameCount.querySelector('input'));
+                calculateAmount(bid.querySelector('input'));
+            }
+
+            // Add event listeners for the new row
+            const feedbackInput = row.cells[10].querySelector("input");
+            if (feedbackInput) {
+                feedbackInput.addEventListener('input', function() {
+                    const statusSelect = row.cells[6].querySelector("select");
+                    if (this.value.trim() !== '') {
+                        statusSelect.value = 'kb';
+                        statusSelect.style.color = '#FFA500'; // Orange color for KB
+                    } else {
+                        statusSelect.style.color = '';
+                    }
+                });
+            }
+            
+            // Initial status check and color application for the new row
+            updateTaskStatus();
+            applyStatusColors();
+        }
+
+        function calculateSec(input) {
+            let row = input.parentElement.parentElement;
+            let frames = parseInt(input.value) || 0;
+            let seconds = frames / 24;
+            row.cells[2].querySelector(".secOutput").textContent = seconds.toFixed(2);
+            calculateAmount(input);
+        }
+
+        function calculateAmount(input) {
+            let row = input.parentElement.parentElement;
+            let frames = parseInt(row.cells[1].querySelector("input").value) || 0;
+            let seconds = frames / 24;
+            let bid = parseFloat(row.cells[3].querySelector("input").value) || 0;
+            let rate = parseFloat(row.cells[4].querySelector("input").value) || 0;
+            
+            let amount = bid > 0 ? bid * rate : seconds * rate;
+            row.cells[5].querySelector(".amountOutput").textContent = amount.toFixed(2); // Ensure consistent formatting
+            updateClientSummary();
+            updateSummary();
+        }
+
+        function formatINR(amount) {
+            feedback.innerHTML = `<input type='text' placeholder='Feedback' value='${duplicateLastTask ? lastRowValues.feedback : ''}'>`;
+
+            // If duplicating, trigger calculations
+            if (duplicateLastTask) {
+                calculateSec(frameCount.querySelector('input'));
+                calculateAmount(bid.querySelector('input'));
+            }
+
+            // Add event listeners for the new row
+            const feedbackInput = row.cells[10].querySelector("input");
+            if (feedbackInput) {
+                feedbackInput.addEventListener('input', function() {
+                    const statusSelect = row.cells[6].querySelector("select");
+                    if (this.value.trim() !== '') {
+                        statusSelect.value = 'kb';
+                        statusSelect.style.color = '#FFA500'; // Orange color for KB
+                    } else {
+                        statusSelect.style.color = '';
+                    }
+                });
+            }
+            
+            // Initial status check and color application for the new row
+            updateTaskStatus();
+            applyStatusColors();
+        }
+
+        function calculateSec(input) {
+            let row = input.parentElement.parentElement;
+            let frames = parseInt(input.value) || 0;
+            let seconds = frames / 24;
+            row.cells[2].querySelector(".secOutput").textContent = seconds.toFixed(2);
+            calculateAmount(input);
+        }
+
+        function calculateAmount(input) {
+            let row = input.parentElement.parentElement;
+            let frames = parseInt(row.cells[1].querySelector("input").value) || 0;
+            let seconds = frames / 24;
+            let bid = parseFloat(row.cells[3].querySelector("input").value) || 0;
+            let rate = parseFloat(row.cells[4].querySelector("input").value) || 0;
+            
+            let amount = bid > 0 ? bid * rate : seconds * rate;
+            row.cells[5].querySelector(".amountOutput").textContent = amount.toFixed(2); // Ensure consistent formatting
+            updateClientSummary();
+            updateSummary();
+        }
+
+        function formatINR(amount) {
+            return new Intl.NumberFormat('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        function updateClientDropdown() {
+            let clientNames = new Set();
+            document.querySelectorAll("#taskTable tr").forEach(row => {
+                let clientName = row.cells[8].querySelector("input").value.trim();
+                if (clientName) {
+                    clientNames.add(clientName);
+                }
+            });
+
+            let dropdown = document.getElementById("clientDropdown");
+            dropdown.innerHTML = '<option value="">No Selection</option>'  // Clear existing options and add default option
+
+            // Get unique clients from tasks
+            clientNames.forEach(name => {
+                let option = document.createElement("option");
+                option.value = name;
+                option.textContent = name;
+                dropdown.appendChild(option);
+            });
+
+            // Add any additional clients from saved payments that might not have tasks
+            if (clients) {
+                Object.keys(clients).forEach(clientName => {
+                    if (!clientNames.has(clientName)) {
+                        let option = document.createElement("option");
+                        option.value = clientName;
+                        option.textContent = clientName;
+                        dropdown.appendChild(option);
+                    }
+                });
+            }
+
+            updateClientInfo();
+        }
+
+        function updateClientInfo() {
+            const selectedClient = document.getElementById("clientDropdown").value;
+            const clientDetails = document.getElementById("clientDetails");
+            
+            if (selectedClient) {
+                // Initialize client data if not exists
+                if (!clients[selectedClient]) {
+                    clients[selectedClient] = {
+                        totalAmount: 0,
+                        paidAmount: 0,
+                        payments: []
+                    };
+                }
+
+                // Calculate totals from tasks
+                let totalShots = 0;
+                let totalFrames = 0;
+                let totalSeconds = 0;
+                let totalBid = 0;
+                let totalAmount = 0;
+
+                // Calculate task-related totals
+                document.querySelectorAll("#taskTable tr").forEach(row => {
+                    const cells = row.cells;
+                    if (cells && cells.length > 8) {
+                        const clientInput = cells[8].querySelector("input");
+                        if (clientInput && clientInput.value.trim() === selectedClient && !cells[11].querySelector("input[type=checkbox]").checked) {
+                            totalShots++;
+                            totalFrames += parseInt(cells[1].querySelector("input").value) || 0;
+                            totalSeconds += parseFloat(cells[2].querySelector(".secOutput").textContent) || 0;
+                            totalBid += parseFloat(cells[3].querySelector("input").value) || 0;
+                            totalAmount += parseFloat(cells[5].querySelector(".amountOutput").textContent) || 0;
+                        }
+                    }
+                });
+
+                // Update client data while preserving payment information
+                clients[selectedClient] = {
+                    ...clients[selectedClient],
+                    totalAmount: totalAmount
+                };
+
+                // Calculate balance
+                let paid = clients[selectedClient].paidAmount || 0;
+                let balance = totalAmount - paid;
+                // If fully paid or overpaid, show empty or "0.00" for balance
+                let balanceDisplay = (balance <= 0) ? "" : formatINR(balance);
+
+                // Update display
+                document.getElementById("clientTotalShots").textContent = totalShots;
+                document.getElementById("clientTotalFrames").textContent = totalFrames;
+                document.getElementById("clientTotalSeconds").textContent = totalSeconds.toFixed(2);
+                document.getElementById("clientTotalBid").textContent = formatINR(totalBid);
+                document.getElementById("clientTotalAmount").textContent = formatINR(totalAmount);
+                document.getElementById("clientPaidAmount").textContent = formatINR(paid);
+                document.getElementById("clientBalanceAmount").textContent = balanceDisplay;
+
+                // Show client details and update payment history
+                clientDetails.style.display = "block";
+                updatePaymentHistory(selectedClient);
+
+                // Save changes
+                saveDataToLocal();
+            } else {
+                clientDetails.style.display = "none";
+            }
+        }
+
+        function updatePaymentHistory(clientName) {
+            if (!clients[clientName]) return;
+            
+            const tbody = document.querySelector("#paymentTable tbody");
+            tbody.innerHTML = "";
+
+            if (clients[clientName].payments && Array.isArray(clients[clientName].payments)) {
+                clients[clientName].payments.forEach((payment, index) => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${payment.date}</td>
+                        <td>${formatINR(payment.amount)}</td>
+                        <td>${payment.method}</td>
+                        <td><button class="clear-icon" onclick="deletePayment('${clientName}', ${index})">X</button></td>
+                    `;
+                });
+            }
+        }
+
+        function addPayment() {
+            const selectedClient = document.getElementById('clientDropdown').value;
+            if (!selectedClient) {
+                alert("Please select a client first!");
+                return;
+            }
+
+            // Initialize client data if not exists
+            if (!clients[selectedClient]) {
+                clients[selectedClient] = {
+                    totalAmount: 0,
+                    paidAmount: 0,
+                    payments: []
+                };
+            }
+
+            // Show overlay and payment form
+            document.getElementById("overlay").style.display = "block";
+            document.getElementById("paymentForm").style.display = "block";
+
+            // Set today as max date for payment date input
+            const today = new Date().toISOString().split("T")[0];
+            document.getElementById("paymentDate").max = today;
+            document.getElementById("paymentDate").value = today;
+
+            // Handle form submission
+            document.getElementById("addPaymentForm").onsubmit = function(event) {
+                event.preventDefault();
+                
+                const date = document.getElementById("paymentDate").value;
+                const amount = parseFloat(document.getElementById("paymentAmount").value);
+                const method = document.getElementById("paymentMethod").value;
+                const currency = document.getElementById("paymentCurrency").value;
+
+                // Validate date is not in future
+                if (new Date(date) > new Date()) {
+                    alert("Cannot add payment with future date!");
+                    return;
+                }
+
+                if (!date || isNaN(amount) || amount <= 0) {
+                    alert("Please enter valid payment details!");
+                    return;
+                }
+
+                // Add new payment
+                if (!clients[selectedClient].payments) {
+                    clients[selectedClient].payments = [];
+                }
+                
+                clients[selectedClient].payments.push({
+                    date: date,
+                    amount: amount,
+                    currency: currency,
+                    method: method
+                });
+
+                // Update paid amount
+                clients[selectedClient].paidAmount = clients[selectedClient].payments.reduce((total, payment) => total + payment.amount, 0);
+
+                // Save payment data immediately
+                savePaymentData();
+
+                // Update UI
+                updatePaymentHistory(selectedClient);
+                updateClientInfo();
+                updateSummary();
+
+                // Generate and download receipt
+                generateReceipt(selectedClient, {
+                    date: date,
+                    amount: amount,
+                    currency: currency,
+                    method: method
+                });
+
+                // Reset and close form
+                closePaymentDialog();
+            };
+        }
+
+        function closePaymentDialog() {
+            document.getElementById("overlay").style.display = "none";
+            document.getElementById("paymentForm").style.display = "none";
+            document.getElementById("addPaymentForm").reset();
+        }
+
+        function deletePayment(clientName, index) {
+            if (!clients[clientName] || !clients[clientName].payments) return;
+            
+            if (confirm("Are you sure you want to delete this payment?")) {
+                // Remove payment
+                clients[clientName].payments.splice(index, 1);
+                
+                // Recalculate paid amount
+                clients[clientName].paidAmount = clients[clientName].payments.reduce((total, payment) => total + payment.amount, 0);
+
+                // Save payment data immediately
+                savePaymentData();
+
+                // Update UI
+                updatePaymentHistory(clientName);
+                updateClientInfo();
+                updateSummary();
+            }
+        }
+
+        function updateSummary() {
+            let totalFrames = 0;
+            let totalSeconds = 0;
+            let totalShots = 0;
+            let totalAmount = 0;
+            let totalBid = 0;
+            let totalAdvancePayment = 0;
+            let totalBalanceAmount = 0;
+
+            // Calculate totals from tasks
+            document.querySelectorAll("#taskTable tr").forEach(row => {
+                // Only include if not marked as paid
+                if (!row.cells[11].querySelector("input[type=checkbox]").checked) {
+                    totalShots++;
+                    totalFrames += parseInt(row.cells[1].querySelector("input").value) || 0;
+                    totalSeconds += parseFloat(row.cells[2].querySelector(".secOutput").textContent) || 0;
+                    totalAmount += parseFloat(row.cells[5].querySelector(".amountOutput").textContent) || 0;
+                    totalBid += parseFloat(row.cells[3].querySelector("input").value) || 0;
+                }
+            });
+
+            // Calculate Advance Payment and Balance Amount from clients
+            Object.keys(clients).forEach(clientName => {
+                const client = clients[clientName];
+                if (client) {
+                    totalAdvancePayment += client.paidAmount || 0;
+                }
+            });
+
+            totalBalanceAmount = totalAmount - totalAdvancePayment;
+
+            // Update summary display
+            document.getElementById("totalFrames").textContent = totalFrames;
+            document.getElementById("totalSeconds").textContent = totalSeconds.toFixed(2);
+            document.getElementById("totalShots").textContent = totalShots;
+            document.getElementById("totalAmount").textContent = formatINR(totalAmount);
+            document.getElementById("totalBid").textContent = formatINR(totalBid);
+            document.getElementById("totalAdvancePayment").textContent = formatINR(totalAdvancePayment);
+            document.getElementById("totalBalanceAmount").textContent = formatINR(totalBalanceAmount);
+
+            // Update chart
+            updateChart();
+        }
+
+        function updateChart(monthlyEarnings) {
+            const ctx = document.getElementById('summaryChart').getContext('2d');
+            if (window.summaryChart) {
+                window.summaryChart.destroy();
+            }
+
+            window.summaryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Monthly Earnings',
+                        data: monthlyEarnings,
+                        backgroundColor: 'rgba(0, 123, 255, 0.5)',
+                        borderColor: 'rgba(0, 123, 255, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatINR(value);
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return formatINR(context.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showClientPopup() {
+            const popup = document.getElementById('clientPopup');
+            const overlay = document.getElementById('overlay');
+            
+            // Show modal and overlay
+            popup.style.display = 'block';
+            overlay.style.display = 'block';
+            
+            // Update client dropdown
+            const clientDropdown = document.getElementById('popupClientDropdown');
+            clientDropdown.innerHTML = '<option value="">Select Client</option>';
+            
+            // Get unique clients from tasks
+            const uniqueClients = new Set();
+            const taskTable = document.getElementById('taskTable');
+            const rows = taskTable.getElementsByTagName('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const clientInput = row.cells && row.cells[8] && row.cells[8].querySelector('input');
+                if (clientInput && clientInput.value) {
+                    uniqueClients.add(clientInput.value);
+                }
+            }
+            
+            // Add client options
+            Array.from(uniqueClients).sort().forEach(client => {
+                const option = document.createElement('option');
+                option.value = client;
+                option.textContent = client;
+                clientDropdown.appendChild(option);
+            });
+            
+            // Initialize project dropdown
+            updateProjectDropdown();
+        }
+
+        function updateProjectDropdown() {
+            const projectDropdown = document.getElementById('popupProjectDropdown');
+            const selectedClient = document.getElementById('popupClientDropdown').value;
+            
+            // Clear existing options except the first one
+            projectDropdown.innerHTML = '<option value="">All Projects</option>';
+            
+            if (!selectedClient) return;
+            
+            // Get unique projects for the selected client
+            const uniqueProjects = new Set();
+            const taskTable = document.getElementById('taskTable');
+            const rows = taskTable.getElementsByTagName('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                if (!row.cells || row.cells.length < 10) continue;
+                
+                const clientInput = row.cells[8].querySelector('input');
+                const projectInput = row.cells[9].querySelector('input');
+                
+                if (clientInput && projectInput && 
+                    clientInput.value === selectedClient && 
+                    projectInput.value) {
+                    uniqueProjects.add(projectInput.value);
+                }
+            }
+            
+            // Add projects to dropdown
+            Array.from(uniqueProjects).sort().forEach(project => {
+                const option = document.createElement('option');
+                option.value = project;
+                option.textContent = project;
+                projectDropdown.appendChild(option);
+            });
+        }
+
+        function downloadPDF() {
+            const selectedClient = document.getElementById('popupClientDropdown').value;
+            const selectedProject = document.getElementById('popupProjectDropdown').value;
+            
+            if (!selectedClient) {
+                alert('Please select a client');
+                return;
+            }
+
+            // Initialize jsPDF properly
+            window.jsPDF = window.jspdf.jsPDF;
+            const doc = new window.jsPDF();
+            
+            // Set consistent colors
+            const primaryColor = [51, 122, 183];  // Softer blue
+            const textColor = [51, 51, 51];      // Dark gray for text
+            const lightGray = [249, 250, 251];   // Very light gray for backgrounds
+            
+            // Add blue border around the entire page
+            doc.setDrawColor(...primaryColor);
+            doc.setLineWidth(0.5);
+            doc.rect(10, 10, 190, 277);
+
+            // Header section
+            doc.setFillColor(...primaryColor);
+            doc.rect(0, 0, 210, 3, 'F');  // Thin blue line at top
+            
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(24);
+            doc.setTextColor(...textColor);
+            doc.text("INVOICE", 20, 25);
+
+            // Company and Invoice Details
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("Prodify", 20, 35);
+            doc.text("Professional Services", 20, 40);
+
+            // Right-aligned invoice details
+            doc.setFont("helvetica", "bold");
+            doc.text("Invoice No:", 140, 35);
+            doc.text("Date:", 140, 40);
+            doc.setFont("helvetica", "normal");
+            doc.text(`INV-${Date.now().toString().slice(-6)}`, 170, 35);
+            const formattedDate = new Date().toLocaleDateString('en-GB'); // Format as DD/MM/YYYY
+            doc.text(formattedDate, 170, 40);
+
+            // Separator line
+            doc.setDrawColor(...primaryColor);
+            doc.setLineWidth(0.1);
+            doc.line(20, 45, 190, 45);
+
+            // Client Info Section
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+            doc.text("BILL TO", 20, 55);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            doc.text(selectedClient, 20, 62);
+
+            // Project Summary Box
+            doc.setFillColor(...lightGray);
+            doc.roundedRect(20, 70, 170, 25, 2, 2, 'F');
+            
+            // Get client tasks and calculate totals
+            const taskTable = document.getElementById('taskTable');
+            const clientTasks = [];
+            let totalFrames = 0;
+            let totalSeconds = 0;
+            let totalShots = 0;
+            let totalBid = 0;
+            let totalAmount = 0;
+
+            const rows = taskTable.getElementsByTagName('tr');
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const clientInput = row.cells[8].querySelector('input');
+                const projectInput = row.cells[9].querySelector('input');
+                
+                if (clientInput && clientInput.value === selectedClient &&
+                    (!selectedProject || (projectInput && projectInput.value === selectedProject))) {
+                    totalShots++;
+                    const frameCount = parseInt(row.cells[1].querySelector('input').value) || 0;
+                    const seconds = parseFloat(row.cells[2].querySelector('.secOutput').textContent) || 0;
+                    const bid = parseFloat(row.cells[3].querySelector('input').value) || 0;
+                    const amount = parseFloat(row.cells[5].querySelector('.amountOutput').textContent) || 0;
+
+                    totalFrames += frameCount;
+                    totalSeconds += seconds;
+                    totalBid += bid;
+                    totalAmount += amount;
+
+                    clientTasks.push([
+                        row.cells[0].querySelector('input').value || '-',
+                        row.cells[1].querySelector('input').value || '-',
+                        row.cells[2].querySelector('.secOutput').textContent || '-',
+                        formatINR(bid),
+                        formatINR(amount.toFixed(2)), // Ensure consistent formatting
+                        projectInput ? projectInput.value : '-'
+                    ]);
+                }
+            }
+
+            // Calculate paid amount and balance
+            const paidAmount = clients[selectedClient]?.paidAmount || 0;
+            const balanceAmount = totalAmount - paidAmount;
+
+            // Project Summary Details
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+            doc.setTextColor(...primaryColor);
+            doc.text("PROJECT DETAILS", 25, 80);
+            
+            doc.setTextColor(...textColor);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Shots: ${totalShots}`, 25, 88);
+            doc.text(`Frames: ${totalFrames.toLocaleString()}`, 65, 88);
+            doc.text(`Duration: ${totalSeconds.toFixed(2)}s`, 115, 88);
+            doc.text(`Bid: ${formatINR(totalBid)}`, 165, 88);
+
+            if (selectedProject) {
+                doc.text(`Project: ${selectedProject}`, 25, 95);
+            }
+
+            // Tasks Table
+            doc.autoTable({
+                head: [['Shot Name', 'Frames', 'Seconds', 'Bid', 'Amount', 'Project']],
+                body: clientTasks,
+                startY: 105,
+                margin: { left: 20, right: 20 },
+                headStyles: {
+                    fillColor: [...primaryColor],
+                    textColor: 255,
+                    fontSize: 9,
+                    halign: 'center',
+                    fontStyle: 'bold'
+                },
+                bodyStyles: {
+                    fontSize: 8.5,
+                    halign: 'center',
+                    textColor: [...textColor]
+                },
+                alternateRowStyles: {
+                    fillColor: [...lightGray]
+                },
+                columnStyles: {
+                    0: { cellWidth: 40 },
+                    1: { cellWidth: 20 },
+                    2: { cellWidth: 20 },
+                    3: { cellWidth: 25 },
+                    4: { cellWidth: 25 },
+                    5: { cellWidth: 40 }
+                },
+                theme: 'grid',
+                styles: { cellPadding: 3 }
+            });
+
+            // Total Amount Box
+            const finalY = doc.autoTable.previous.finalY + 10;
+            
+            // Add container for total amount with blue border
+            doc.setDrawColor(...primaryColor);
+            doc.setFillColor(245, 245, 245);
+            doc.rect(110, finalY, 80, 40, 'FD'); // Expanded height to include Outstanding Amount
+            
+            // Total Amount text with highlight
+            doc.setTextColor(...primaryColor);
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "bold");
+            doc.text("Total Amount:", 115, finalY + 10);
+            doc.text(formatINR(totalAmount.toFixed(2)), 185, finalY + 10, { align: "right" });
+
+            doc.text("Advance Payment:", 115, finalY + 20);
+            doc.text(formatINR(paidAmount.toFixed(2)), 185, finalY + 20, { align: "right" });
+
+            // Outstanding Amount text unique and bold
+            doc.setFontSize(12); // Slightly larger font size
+            doc.setTextColor(255, 0, 0); // Red color for uniqueness
+            doc.text("Outstanding Amount:", 115, finalY + 30); // Updated label
+            doc.text(formatINR(balanceAmount.toFixed(2)), 185, finalY + 30, { align: "right" });
+
+            // Footer
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(51, 51, 51); // Revert to previous dark gray color
+            doc.text("Thank you for your business", 105, 265, { align: "center" });
+
+            // Save with formatted name
+            const fileName = selectedProject ? 
+                `Invoice_${selectedClient}_${selectedProject}_${new Date().toLocaleDateString().replace(/\//g, '-')}.pdf` : 
+                `Invoice_${selectedClient}_${new Date().toLocaleDateString().replace(/\//g, '-')}.pdf`;
+            doc.save(fileName);
+            closeClientPopup();
+        }
+
+        function closeClientPopup() {
+            document.getElementById('clientPopup').style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        function downloadSummary(startDate = "", endDate = "") {
+            const { jsPDF } = window.jspdf;
+            let doc = new jsPDF();
+            let date = new Date().toLocaleDateString();
+            let tableData = [];
+            let totalFrames = 0;
+            let totalSeconds = 0;
+            let totalShots = 0;
+            let totalAmount = 0;
+            let totalAdvancePayment = 0;
+            let totalBalanceAmount = 0;
+
+            // Add header
+            doc.setFontSize(20);
+            doc.setFont("helvetica", "bold");
+            doc.text("Prodify - Summary Report", 105, 20, { align: "center" });
+
+            // Add date and generated by
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Generated on: ${date}`, 20, 30);
+            doc.text(`Generated by: Farooque`, 20, 40);
+
+            // Process tasks
+            document.querySelectorAll("#taskTable tr").forEach(row => {
+                let eta = row.cells[7].querySelector("input").value;
+                if ((!startDate || eta >= startDate) && (!endDate || eta <= endDate)) {
+                    let shotName = row.cells[0].querySelector("input").value;
+                    let frameCount = row.cells[1].querySelector("input").value;
+                    let seconds = row.cells[2].querySelector(".secOutput").textContent;
+                    let bid = row.cells[3].querySelector("input").value;
+                    let shotAmount = row.cells[5].querySelector(".amountOutput").textContent;
+                    let projectName = row.cells[9].querySelector("input").value;
+                    let clientName = row.cells[8].querySelector("input").value;
+                    
+                    tableData.push([
+                        shotName || '-',
+                        frameCount || '0',
+                        seconds || '0.00',
+                        bid || '0',
+                        parseFloat(shotAmount).toFixed(2),
+                        projectName || '-',
+                        clientName || '-'
+                    ]);
+
+                    totalFrames += parseInt(frameCount) || 0;
+                    totalSeconds += parseFloat(seconds) || 0;
+                    totalShots++;
+                    totalAmount += parseFloat(shotAmount) || 0;
+                }
+            });
+
+            // Calculate totals from clients
+            totalAdvancePayment = Object.values(clients).reduce((a, b) => a + (b.paidAmount || 0), 0);
+            totalBalanceAmount = totalAmount - totalAdvancePayment;
+
+            // Add summary section
+            doc.setFontSize(14);
+            doc.setFont("helvetica", "bold");
+            doc.text("Summary", 20, 60);
+
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Total Frames: ${totalFrames}`, 20, 70);
+            doc.text(`Total Seconds: ${totalSeconds.toFixed(2)}`, 20, 80);
+            doc.text(`Total Shots: ${totalShots}`, 20, 90);
+            doc.text(`Total Amount: ${formatINR(totalAmount)}`, 20, 100);
+            doc.text(`Advance Payment: ${formatINR(totalAdvancePayment)}`, 20, 110);
+            doc.text(`Balance Amount: ${formatINR(totalBalanceAmount)}`, 20, 120);
+
+            // Add tasks table
+            doc.autoTable({
+                head: [['Shot Name', 'Frames', 'Seconds', 'Bid', 'Amount', 'Project', 'Client']],
+                body: tableData,
+                startY: 130,
+                theme: 'grid',
+                headStyles: {
+                    fillColor: [54, 162, 235]
+                },
+                styles: {
+                    fontSize: 8,
+                    cellPadding: 2
+                },
+                columnStyles: {
+                    0: { cellWidth: 30 },
+                    1: { cellWidth: 15 },
+                    2: { cellWidth: 15 },
+                    3: { cellWidth: 20 },
+                    4: { cellWidth: 20 },
+                    5: { cellWidth: 30 },
+                    6: { cellWidth: 30 }
+                }
+            });
+
+            // Add chart if available
+            const canvas = document.getElementById('summaryChart');
+            if (canvas) {
+                const imgData = canvas.toDataURL('image/png');
+                doc.addImage(imgData, 'PNG', 15, doc.autoTable.previous.finalY + 10, 180, 80);
+            }
+
+            // Add footer
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("Thank you for using Prodify!", 105, doc.autoTable.previous.finalY + 100, { align: "center" });
+
+            // Save the PDF
+            const fileName = `summary_report_${date.replace(/\//g, '-')}.pdf`;
+            doc.save(fileName);
+        }
+
+        function downloadFilteredSummary() {
+            const startDate = document.getElementById("customStartDate").value || "";
+            const endDate = document.getElementById("customEndDate").value || "";
+            downloadSummary(startDate, endDate);
+            cancelSummaryDownload();
+        }
+
+        function showSummaryPopup() {
+            document.getElementById("summaryPopup").style.display = "block";
+            document.getElementById("overlay").style.display = "block";
+        }
+
+        function cancelSummaryDownload() {
+            document.getElementById("summaryPopup").style.display = "none";
+            document.getElementById("overlay").style.display = "none";
+        }
+
+        function setLastYear() {
+            const now = new Date();
+            const firstDayLastYear = new Date(now.getFullYear() - 1, 0, 1);
+            const lastDayLastYear = new Date(now.getFullYear() - 1, 11, 31);
+
+            document.getElementById("customStartDate").value = firstDayLastYear.toISOString().split('T')[0];
+            document.getElementById("customEndDate").value = lastDayLastYear.toISOString().split('T')[0];
+            updateSummary();
+        }
+
+        function setLastMonth() {
+            const now = new Date();
+            const firstDayLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            const lastDayLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+
+            document.getElementById("customStartDate").value = firstDayLastMonth.toISOString().split('T')[0];
+            document.getElementById("customEndDate").value = lastDayLastMonth.toISOString().split('T')[0];
+            updateSummary();
+        }
+
+        function setCurrentMonth() {
+            const now = new Date();
+            const firstDayCurrentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+            const lastDayCurrentMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+            document.getElementById("customStartDate").value = firstDayCurrentMonth.toISOString().split('T')[0];
+            document.getElementById("customEndDate").value = firstDayCurrentMonth.toISOString().split('T')[0];
+            updateSummary();
+        }
+
+        function setChooseMonth() {
+            const chooseMonth = document.getElementById("chooseMonth").value;
+            if (chooseMonth) {
+                const [year, month] = chooseMonth.split("-");
+                const firstDayChooseMonth = new Date(year, month - 1, 1);
+                const lastDayChooseMonth = new Date(year, month, 0);
+
+                document.getElementById("customStartDate").value = firstDayChooseMonth.toISOString().split('T')[0];
+                document.getElementById("customEndDate").value = lastDayChooseMonth.toISOString().split('T')[0];
+                updateSummary();
+            }
+        }
+
+        function updateClocks() {
+            // No clocks to update
+        }
+
+        window.onload = function() {
+            updateClientDropdown();
+            updateSummary();
+        };
+
+        function drawClock(canvasId, offset) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const radius = canvas.height / 2;
+            ctx.translate(radius, radius);
+            setInterval(() => {
+                ctx.clearRect(-radius, -radius, canvas.width, canvas.height); // Clear the canvas
+                drawFace(ctx, radius);
+                drawNumbers(ctx, radius);
+                drawTime(ctx, radius, offset);
+            }, 1000);
+        }
+
+        function drawFace(ctx, radius) {
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = radius * 0.1;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, radius * 0.1, 0, 2 * Math.PI);
+            ctx.fillStyle = '#333';
+            ctx.fill();
+        }
+
+        function drawNumbers(ctx, radius) {
+            ctx.font = radius * 0.15 + "px arial";
+            ctx.textBaseline = "middle";
+            ctx.textAlign = "center";
+            for (let num = 1; num < 13; num++) {
+                const ang = num * Math.PI / 6;
+                ctx.rotate(ang);
+                ctx.translate(0, -radius * 0.85);
+                ctx.rotate(-ang);
+                ctx.fillText(num.toString(), 0, 0);
+                ctx.rotate(ang);
+                ctx.translate(0, radius * 0.85);
+                ctx.rotate(-ang);
+            }
+        }
+
+        function drawTime(ctx, radius, offset) {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const localTime = new Date(utc + (3600000 * offset));
+            const hour = localTime.getHours();
+            const minute = localTime.getMinutes();
+            const second = localTime.getSeconds();
+
+            // Hour
+            const hourPos = (hour % 12) * Math.PI / 6 + (minute * Math.PI / (6 * 60)) + (second * Math.PI / (360 * 60));
+            drawHand(ctx, hourPos, radius * 0.5, radius * 0.07);
+            // Minute
+            const minutePos = (minute * Math.PI / 30) + (second * Math.PI / (30 * 60));
+            drawHand(ctx, minutePos, radius * 0.8, radius * 0.07);
+            // Second
+            const secondPos = (second * Math.PI / 30);
+            drawHand(ctx, secondPos, radius * 0.9, radius * 0.02);
+        }
+
+        function drawHand(ctx, pos, length, width) {
+            ctx.beginPath();
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+            ctx.moveTo(0, 0);
+            ctx.rotate(pos);
+            ctx.lineTo(0, -length);
+            ctx.stroke();
+            ctx.rotate(-pos);
+        }
+
+        function refreshAll() {
+            location.reload(); // Reload the page to refresh all data
+        }
+
+        function makeElementDraggable(element) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            element.onmousedown = dragMouseDown;
+
+            function dragMouseDown(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                element.style.top = (element.offsetTop - pos2) + "px";
+                element.style.left = (element.offsetLeft - pos1) + "px";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+
+        function toggleCalendar() {
+            // Implement calendar toggle functionality here
+            alert("Calendar button clicked!");
+        }
+
+        function toggleFilters() {
+            // Empty function to prevent errors
+        }
+
+        function searchTasks() {
+            const searchInput = document.getElementById("searchInput").value.toLowerCase();
+            const monthNames = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+            document.querySelectorAll("#taskTable tr").forEach(row => {
+                const projectName = row.cells[9].querySelector("input").value.toLowerCase();
+                const clientName = row.cells[8].querySelector("input").value.toLowerCase();
+                const shotName = row.cells[0].querySelector("input").value.toLowerCase();
+                const frameCount = row.cells[1].querySelector("input").value.toLowerCase();
+                const seconds = row.cells[2].querySelector(".secOutput").textContent.toLowerCase();
+                const bid = row.cells[3].querySelector("input").value.toLowerCase();
+                const perSecBidAmount = row.cells[4].querySelector("input").value.toLowerCase();
+                const shotAmount = row.cells[5].querySelector(".amountOutput").textContent.toLowerCase();
+                const status = row.cells[6].querySelector("select").value.toLowerCase();
+                const eta = row.cells[7].querySelector("input").value.toLowerCase();
+                const feedback = row.cells[10].querySelector("input").value.toLowerCase();
+
+                const etaDate = new Date(eta);
+                const etaMonth = monthNames[etaDate.getMonth()];
+                const etaYear = etaDate.getFullYear().toString();
+
+                const matchesSearch = shotName.includes(searchInput) || projectName.includes(searchInput) || clientName.includes(searchInput) || frameCount.includes(searchInput) || seconds.includes(searchInput) || bid.includes(searchInput) || perSecBidAmount.includes(searchInput) || shotAmount.includes(searchInput) || status.includes(searchInput) || eta.includes(searchInput) || feedback.includes(searchInput) || etaMonth.includes(searchInput) || etaYear.includes(searchInput);
+
+                if (matchesSearch) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+
+        function saveData() {
+            const data = collectData();
+            const fileName = `prodify_data_${userEmail}.json`;
+            const fileContent = JSON.stringify(data, null, 2);
+
+            // Save to local path
+            // Removed local path saving logic
+
+            // Save to cloud path
+            // Removed cloud path saving logic
+        }
+
+        function collectData() {
+            // Collect data from the page to save
+            let data = {
+                tasks: [],
+                clientInfo: {},
+                summary: {}
+            };
+
+            document.querySelectorAll("#taskTable tr").forEach(row => {
+                let task = {
+                    shotName: row.cells[0].querySelector("input").value,
+                    frameCount: row.cells[1].querySelector("input").value,
+                    seconds: row.cells[2].querySelector(".secOutput").textContent,
+                    bid: row.cells[3].querySelector("input").value,
+                    perSecBidAmount: row.cells[4].querySelector("input").value,
+                    shotAmount: parseFloat(row.cells[5].querySelector(".amountOutput").textContent).toFixed(2),
+                    status: row.cells[6].querySelector("select").value,
+                    eta: row.cells[7].querySelector("input").value,
+                    clientName: row.cells[8].querySelector("input").value,
+                    projectName: row.cells[9].querySelector("input").value,
+                    feedback: row.cells[10].querySelector("input").value,
+                    paid: row.cells[11].querySelector("input[type=checkbox]").checked
+                };
+                data.tasks.push(task);
+            });
+
+            data.clientInfo = {
+                totalShots: document.getElementById("clientTotalShots").textContent,
+                totalFrames: document.getElementById("clientTotalFrames").textContent,
+                totalSeconds: document.getElementById("clientTotalSeconds").textContent,
+                totalBid: document.getElementById("clientTotalBid").textContent,
+                totalAmount: document.getElementById("clientTotalAmount").textContent,
+                paidAmount: document.getElementById("clientPaidAmount").textContent,
+                balanceAmount: document.getElementById("clientBalanceAmount").textContent
+            };
+
+            data.summary = {
+                totalFrames: document.getElementById("totalFrames").textContent,
+                totalSeconds: document.getElementById("totalSeconds").textContent,
+                totalShots: document.getElementById("totalShots").textContent,
+                totalAmount: document.getElementById("totalAmount").textContent,
+                totalBid: document.getElementById("totalBid").textContent,
+                totalAdvancePayment: document.getElementById("totalAdvancePayment").textContent,
+                totalBalanceAmount: document.getElementById("totalBalanceAmount").textContent
+            };
+
+            return data;
+        }
+
+        setInterval(saveDataToLocal, 1000); // Auto-save every second
+
+        document.addEventListener("keydown", function(event) {
+            // Add task with Space key, but only if not typing in an input field
+            if (event.code === "Space" && 
+                !event.target.matches('input, textarea, select, [contenteditable="true"]')) {
+                event.preventDefault(); // Prevent space from scrolling the page
+                addTask();
+            }
+            // Duplicate last task with Alt + V
+            if (event.altKey && event.key === "v") {
+                event.preventDefault(); // Prevent default paste behavior
+                addTask(true);
+            }
+        });
+
+        document.addEventListener('click', function(event) {
+            if (event.altKey) {
+                // Find the closest parent row
+                const row = event.target.closest('[data-row="task-row"]');
+                if (row) {
+                    event.preventDefault();
+                    // Prevent accidental removal - add confirmation
+                    if (confirm('Are you sure you want to remove this task?')) {
+                        row.remove();
+                        updateSummary();
+                    }
+                }
+            }
+        });
+
+        function saveDataToLocal() {
+            const data = collectData();
+            localStorage.setItem('taskData', JSON.stringify(data));
+            // Also ensure clients data is saved
+            localStorage.setItem('clients', JSON.stringify(clients));
+        }
+
+        function loadDataFromLocal() {
+            const savedData = localStorage.getItem('taskData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                populateData(data);
+            }
+            // Load clients data
+            const savedClients = localStorage.getItem('clients');
+            if (savedClients) {
+                clients = JSON.parse(savedClients);
+            }
+        }
+
+        function populateData(data) {
+            // Clear existing data
+            document.getElementById("taskTable").innerHTML = "";
+
+            // Populate tasks
+            data.tasks.forEach(task => {
+                let table = document.getElementById("taskTable");
+                let row = table.insertRow();
+                
+                // Add data-row attribute for Ctrl+Click functionality
+                row.setAttribute('data-row', 'task-row');
+
+                let shotName = row.insertCell(0);
+                let frameCount = row.insertCell(1);
+                let seconds = row.insertCell(2);
+                let bid = row.insertCell(3);
+                let perSecBidAmount = row.insertCell(4);
+                let shotAmount = row.insertCell(5);
+                let status = row.insertCell(6);
+                let eta = row.insertCell(7);
+                let client = row.insertCell(8);
+                let projectName = row.insertCell(9);
+                let feedback = row.insertCell(10);
+                let paid = row.insertCell(11);
+
+                shotName.innerHTML = `<input type='text' placeholder='Shot Name' value='${task.shotName}' oninput='updateSummary()'>`;
+                frameCount.innerHTML = `<input type='number' value='${task.frameCount}' oninput='calculateSec(this); updateSummary()'>`;
+                seconds.innerHTML = `<span class='secOutput'>${task.seconds}</span>`;
+                bid.innerHTML = `<input type='number' placeholder='Bid' value='${task.bid}' oninput='calculateAmount(this); updateSummary()'>`;
+                perSecBidAmount.innerHTML = `<input type='number' placeholder='Amount' value='${task.perSecBidAmount}' oninput='calculateAmount(this); updateSummary()'>`;
+                shotAmount.innerHTML = `<span class='amountOutput'>${parseFloat(task.shotAmount).toFixed(2)}</span>`;
+                status.innerHTML = `<select>
+                                    <option value='notstarted' ${task.status === 'notstarted' ? 'selected' : ''}>Not Started</option>
+                                    <option value='inprogress' ${task.status === 'inprogress' ? 'selected' : ''}>In Progress</option>
+                                    <option value='feedback' ${task.status === 'feedback' ? 'selected' : ''}>Awaiting Feedback</option>
+                                    <option value='kb' ${task.status === 'kb' ? 'selected' : ''}>KB</option>
+                                    <option value='delayed' ${task.status === 'delayed' ? 'selected' : ''}>Delayed</option>
+                                    <option value='approved' ${task.status === 'approved' ? 'selected' : ''}>Approved</option>
+                                </select>`;
+                eta.innerHTML = `<input type='date' value='${task.eta}'>`;
+                client.innerHTML = `<input type='text' placeholder='Client Name' value='${task.clientName}' oninput='updateClientDropdown(); updateSummary()'>`;
+                projectName.innerHTML = `<input type='text' placeholder='Project Name' value='${task.projectName}' oninput='updateSummary()'>`;
+                feedback.innerHTML = `<input type='text' placeholder='Feedback' value='${task.feedback}'>`;
+                paid.innerHTML = `<input type='checkbox' title='Mark as Paid' ${task.paid ? 'checked' : ''} onchange='updateSummary()'>`;
+
+                // Add event listeners for the new row
+                const feedbackInput = row.cells[10].querySelector("input");
+                if (feedbackInput) {
+                    feedbackInput.addEventListener('input', function() {
+                        const statusSelect = row.cells[6].querySelector("select");
+                        if (this.value.trim() !== '') {
+                            statusSelect.value = 'kb';
+                            statusSelect.style.color = '#FFA500'; // Orange color for KB
+                        } else {
+                            statusSelect.style.color = '';
+                        }
+                    });
+                }
+            });
+
+            document.getElementById("clientTotalShots").textContent = data.clientInfo.totalShots;
+            document.getElementById("clientTotalFrames").textContent = data.clientInfo.totalFrames;
+            document.getElementById("clientTotalSeconds").textContent = data.clientInfo.totalSeconds;
+            document.getElementById("clientTotalBid").textContent = formatINR(parseFloat(data.clientInfo.totalBid));
+            document.getElementById("clientTotalAmount").textContent = formatINR(parseFloat(data.clientInfo.totalAmount));
+            document.getElementById("clientPaidAmount").textContent = formatINR(parseFloat(data.clientInfo.paidAmount));
+            document.getElementById("clientBalanceAmount").textContent = formatINR(parseFloat(data.clientInfo.balanceAmount));
+
+            document.getElementById("totalFrames").textContent = data.summary.totalFrames;
+            document.getElementById("totalSeconds").textContent = data.summary.totalSeconds;
+            document.getElementById("totalShots").textContent = data.summary.totalShots;
+            document.getElementById("totalAmount").textContent = formatINR(parseFloat(data.summary.totalAmount));
+            document.getElementById("totalBid").textContent = formatINR(parseFloat(data.summary.totalBid));
+            document.getElementById("totalAdvancePayment").textContent = formatINR(parseFloat(data.summary.totalAdvancePayment));
+            document.getElementById("totalBalanceAmount").textContent = formatINR(parseFloat(data.summary.totalBalanceAmount));
+
+            updateClientDropdown();
+            updateSummary();
+
+            // Update client info and summary sections
+            updateClientInfo();
+            updateSummary();
+            
+            // Update payment history
+            updatePaymentHistory(data.clientInfo.client);
+
+            // Add event listeners for all rows
+            document.querySelectorAll("#taskTable tr").forEach(row => {
+                const feedbackInput = row.cells[10].querySelector("input");
+                if (feedbackInput) {
+                    feedbackInput.addEventListener('input', function() {
+                        const statusSelect = row.cells[6].querySelector("select");
+                        if (this.value.trim() !== '') {
+                            statusSelect.value = 'kb';
+                            statusSelect.style.color = '#FFA500'; // Orange color for KB
+                        } else {
+                            statusSelect.style.color = '';
+                        }
+                    });
+                }
+            });
+            
+            // Initial status check
+            updateTaskStatus();
+        }
+
+        setInterval(saveDataToLocal, 1000); // Auto-save every second
+
+        function downloadBackup() {
+            const data = collectData();
+            const fileName = 'prodify_backup.json';
+            const fileContent = JSON.stringify(data, null, 2);
+            const blob = new Blob([fileContent], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function loadBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = JSON.parse(e.target.result);
+                populateData(data);
+                saveDataToLocal(); // Save loaded data to local storage
+            };
+            reader.readAsText(file);
+        }
+
+        function showInvoiceModal() {
+            const modal = document.getElementById('invoiceModal');
+            const select = document.getElementById('modalClientSelect');
+            
+            // Clear existing options
+            select.innerHTML = '<option value="">Select a client...</option>';
+            
+            // Get unique clients from the table
+            const clients = new Set();
+            document.querySelectorAll("#taskTable tr").forEach(row => {
+                const clientName = row.cells[8].querySelector("input").value.trim();
+                if (clientName) clients.add(clientName);
+            });
+            
+            // Add client options
+            Array.from(clients).sort().forEach(client => {
+                const option = document.createElement('option');
+                option.value = client;
+                option.textContent = client;
+                select.appendChild(option);
+            });
+            
+            modal.style.display = "block";
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoiceModal').style.display = "none";
+        }
+
+        function generateInvoice() {
+            const clientName = document.getElementById('modalClientSelect').value;
+            if (!clientName) {
+                alert("Please select a client!");
+                return;
+            }
+            
+            // Set the client in the dropdown before generating PDF
+            document.getElementById('clientDropdown').value = clientName;
+            closeInvoiceModal();
+            downloadPDF();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('invoiceModal');
+            if (event.target === modal) {
+                closeInvoiceModal();
+            }
+        };
+
+        function deleteClient() {
+            const selectedClient = document.getElementById('clientDropdown').value;
+            if (!selectedClient) {
+                alert("Please select a client first!");
+                return;
+            }
+
+            if (confirm(`Are you sure you want to delete client "${selectedClient}" and all their data? This action cannot be undone.`)) {
+                // Remove client from clients object
+                delete clients[selectedClient];
+                
+                // Remove client's tasks from the table
+                const taskRows = document.querySelectorAll("#taskTable tr");
+                taskRows.forEach(row => {
+                    const clientName = row.cells[8].querySelector("input").value.trim();
+                    if (clientName === selectedClient) {
+                        row.remove();
+                    }
+                });
+
+                // Update localStorage
+                localStorage.setItem('clients', JSON.stringify(clients));
+
+                // Send delete request to backend
+                fetch('/api/deleteClient', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ clientName: selectedClient }),
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Failed to delete client from backend.');
+                    }
+                    alert(`Client "${selectedClient}" has been deleted successfully.`);
+                })
+                .catch(error => {
+                    console.error('Error deleting client from backend:', error);
+                    alert('An error occurred while deleting the client from the backend.');
+                });
+
+                // Update the dropdown and summary
+                updateClientDropdown();
+                updateSummary();
+            }
+        }
+
+        function displayPaymentHistory() {
+            const selectedClient = document.getElementById('historyClientDropdown').value;
+            const table = document.getElementById('paymentHistoryTable').getElementsByTagName('tbody')[0];
+            table.innerHTML = '';
+
+            if (!selectedClient) {
+                // Show all clients' payments
+                Object.entries(clients).forEach(([clientName, clientData]) => {
+                    if (clientData.payments) {
+                        clientData.payments.forEach(payment => {
+                            const row = table.insertRow();
+                            row.insertCell(0).textContent = new Date(payment.date).toLocaleDateString();
+                            row.insertCell(1).textContent = payment.amount.toLocaleString();
+                            row.insertCell(2).textContent = payment.currency;
+                            row.insertCell(3).textContent = payment.method;
+                            
+                            // Add download receipt button
+                            const actionCell = row.insertCell(4);
+                            const downloadBtn = document.createElement('button');
+                            downloadBtn.className = 'btn btn-blue btn-small';
+                            downloadBtn.innerHTML = '<i class="fas fa-download"></i>';
+                            downloadBtn.title = 'Download Receipt';
+                            downloadBtn.onclick = () => generateReceipt(clientName, payment);
+                            actionCell.appendChild(downloadBtn);
+                            
+                            // Add client name as tooltip
+                            row.title = `Client: ${clientName}`;
+                        });
+                    }
+                });
+            } else if (clients[selectedClient] && clients[selectedClient].payments) {
+                // Show selected client's payments
+                clients[selectedClient].payments.forEach(payment => {
+                    const row = table.insertRow();
+                    row.insertCell(0).textContent = new Date(payment.date).toLocaleDateString();
+                    row.insertCell(1).textContent = payment.amount.toLocaleString();
+                    row.insertCell(2).textContent = payment.currency;
+                    row.insertCell(3).textContent = payment.method;
+                    
+                    // Add download receipt button
+                    const actionCell = row.insertCell(4);
+                    const downloadBtn = document.createElement('button');
+                    downloadBtn.className = 'btn btn-blue btn-small';
+                    downloadBtn.innerHTML = '<i class="fas fa-download"></i>';
+                    downloadBtn.title = 'Download Receipt';
+                    downloadBtn.onclick = () => generateReceipt(selectedClient, payment);
+                    actionCell.appendChild(downloadBtn);
+                });
+            }
+        }
+
+        function closePaymentHistory() {
+            document.getElementById('paymentHistoryModal').style.display = 'none';
+        }
+
+        function generateReceipt(clientName, payment) {
+            window.jsPDF = window.jspdf.jsPDF;
+            const doc = new window.jsPDF();
+            
+            // Colors
+            const primaryColor = [51, 122, 183];
+            const textColor = [51, 51, 51];
+            
+            // Add blue border
+            doc.setDrawColor(...primaryColor);
+            doc.setLineWidth(0.5);
+            doc.rect(10, 10, 190, 277);
+
+            // Header
+            doc.setFillColor(...primaryColor);
+            doc.rect(0, 0, 210, 3, 'F');
+
+            // Title
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(24);
+            doc.setTextColor(...textColor);
+            doc.text("PAYMENT RECEIPT", 20, 25);
+
+            // Company Details
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("Prodify", 20, 35);
+            doc.text("Professional Services", 20, 40);
+
+            // Receipt Details
+            doc.setFont("helvetica", "bold");
+            doc.text("Receipt No:", 140, 35);
+            doc.text("Date:", 140, 40);
+            doc.setFont("helvetica", "normal");
+            doc.text(`RCP-${Date.now().toString().slice(-6)}`, 170, 35);
+            doc.text(new Date(payment.date).toLocaleDateString(), 170, 40);
+
+            // Separator
+            doc.setDrawColor(...primaryColor);
+            doc.setLineWidth(0.1);
+            doc.line(20, 45, 190, 45);
+
+            // Client Info
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+            doc.text("RECEIVED FROM", 20, 55);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            doc.text(clientName, 20, 62);
+
+            // Payment Details Box
+            doc.setFillColor(249, 250, 251);
+            doc.roundedRect(20, 70, 170, 50, 2, 2, 'F');
+
+            // Payment Information
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+            doc.setTextColor(...primaryColor);
+            doc.text("PAYMENT DETAILS", 25, 80);
+            
+            doc.setTextColor(...textColor);
+            doc.setFont("helvetica", "normal");
+            doc.text(`Amount: ${payment.currency} ${payment.amount.toLocaleString()}`, 25, 90);
+            doc.text(`Payment Method: ${payment.method}`, 25, 100);
+            doc.text(`Payment Date: ${new Date(payment.date).toLocaleDateString()}`, 25, 110);
+
+            // Total Paid Amount Box
+            doc.setDrawColor(...primaryColor);
+            doc.setFillColor(245, 245, 245);
+            doc.rect(110, 130, 80, 20, 'FD');
+            
+            doc.setTextColor(...primaryColor);
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "bold");
+            doc.text("Amount Paid:", 115, 143);
+            doc.text(`${payment.currency} ${payment.amount.toLocaleString()}`, 185, 143, { align: "right" });
+
+            // Footer
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("Thank you for your payment", 105, 265, { align: "center" });
+
+            // Save PDF
+            const fileName = `Receipt_${clientName}_${new Date(payment.date).toLocaleDateString().replace(/\//g, '-')}.pdf`;
+            doc.save(fileName);
+        }
+
+        function updateFilteredSummary() {
+            const selectedYear = document.getElementById('summaryYear').value;
+            const selectedMonth = document.getElementById('summaryMonth').value;
+            
+            let totalFrames = 0;
+            let totalSeconds = 0;
+            let totalShots = 0;
+            let totalAmount = 0;
+            let totalAdvancePayment = 0;
+            let totalBalanceAmount = 0;
+            let monthlyEarnings = Array(12).fill(0);
+            let clientSummary = {};
+
+            // Clear summary table
+            const summaryTableBody = document.getElementById('summaryTableBody');
+            summaryTableBody.innerHTML = '';
+
+            // Process tasks
+            document.querySelectorAll("#taskTable tr").forEach(row => {
+                const eta = row.cells[7].querySelector("input").value;
+                const etaDate = new Date(eta);
+                const taskYear = etaDate.getFullYear().toString();
+                const taskMonth = etaDate.getMonth();
+
+                // Check if task matches filter criteria
+                if (taskYear === selectedYear && (selectedMonth === 'all' || taskMonth.toString() === selectedMonth)) {
+                    const clientName = row.cells[8].querySelector("input").value.trim();
+                    const frameCount = parseInt(row.cells[1].querySelector('input').value) || 0;
+                    const seconds = parseFloat(row.cells[2].querySelector('.secOutput').textContent) || 0;
+                    const amount = parseFloat(row.cells[5].querySelector('.amountOutput').textContent) || 0;
+
+                    totalFrames += frameCount;
+                    totalSeconds += seconds;
+                    totalShots++;
+                    totalAmount += amount;
+                    monthlyEarnings[taskMonth] += amount;
+
+                    // Update client summary
+                    if (!clientSummary[clientName]) {
+                        clientSummary[clientName] = {
+                            totalAmount: 0,
+                            advancePayment: 0,
+                            balance: 0,
+                            status: 'Pending'
+                        };
+                    }
+                    clientSummary[clientName].totalAmount += amount;
+                }
+            });
+
+            // Calculate advance payments from clients object
+            Object.keys(clients).forEach(clientName => {
+                if (clients[clientName] && clients[clientName].paidAmount) {
+                    totalAdvancePayment += clients[clientName].paidAmount;
+                    if (clientSummary[clientName]) {
+                        clientSummary[clientName].advancePayment = clients[clientName].paidAmount;
+                        clientSummary[clientName].balance = clientSummary[clientName].totalAmount - clients[clientName].paidAmount;
+                        
+                        // Update status based on balance
+                        if (clientSummary[clientName].balance <= 0) {
+                            clientSummary[clientName].status = 'Paid';
+                        } else if (clientSummary[clientName].balance < clientSummary[clientName].totalAmount * 0.5) {
+                            clientSummary[clientName].status = 'Partial Payment';
+                        } else {
+                            clientSummary[clientName].status = 'Pending';
+                        }
+                    }
+                }
+            });
+
+            // Update summary cards
+            document.getElementById("totalFrames").textContent = totalFrames;
+            document.getElementById("totalSeconds").textContent = totalSeconds.toFixed(2);
+            document.getElementById("totalShots").textContent = totalShots;
+            document.getElementById("totalAmount").textContent = formatINR(totalAmount);
+            document.getElementById("totalAdvancePayment").textContent = formatINR(totalAdvancePayment);
+            document.getElementById("totalBalanceAmount").textContent = formatINR(totalAmount - totalAdvancePayment);
+
+            // Update summary table with enhanced status display
+            Object.entries(clientSummary).forEach(([clientName, data]) => {
+                const row = summaryTableBody.insertRow();
+                let statusColor = '#dc3545'; // Default red for Pending
+                let statusText = data.status;
+                
+                switch(data.status) {
+                    case 'Paid':
+                        statusColor = '#28a745'; // Green
+                        break;
+                    case 'Partial Payment':
+                        statusColor = '#ffc107'; // Yellow
+                        break;
+                    case 'Pending':
+                        statusColor = '#dc3545'; // Red
+                        break;
+                }
+
+                row.innerHTML = `
+                    <td>${clientName}</td>
+                    <td>${formatINR(data.totalAmount)}</td>
+                    <td>${formatINR(data.advancePayment)}</td>
+                    <td>${formatINR(data.balance)}</td>
+                    <td><span style="color: ${statusColor}; font-weight: 500;">${statusText}</span></td>
+                `;
+            });
+
+            // Update chart
+            updateChart(monthlyEarnings);
+        }
+
+        // Initialize summary with current year
+        window.addEventListener('load', function() {
+            const currentYear = new Date().getFullYear();
+            const yearSelect = document.getElementById('summaryYear');
+            
+            // Add current year if not already present
+            if (!Array.from(yearSelect.options).some(option => option.value === currentYear.toString())) {
+                const option = document.createElement('option');
+                option.value = currentYear;
+                option.textContent = currentYear;
+                yearSelect.insertBefore(option, yearSelect.firstChild);
+            }
+            
+            yearSelect.value = currentYear;
+            updateFilteredSummary();
+        });
+
+        function updateClientFilter() {
+            const clientFilter = document.getElementById('clientFilter');
+            const clients = new Set();
+            
+            // Get all unique clients from tasks
+            document.querySelectorAll('#taskTable tbody tr').forEach(row => {
+                const clientInput = row.cells[8].querySelector("input");
+                if (clientInput && clientInput.value.trim()) {
+                    clients.add(clientInput.value.trim());
+                }
+            });
+
+            // Clear existing options except the first one
+            while (clientFilter.options.length > 1) {
+                clientFilter.remove(1);
+            }
+
+            // Add client options
+            Array.from(clients).sort().forEach(client => {
+                const option = document.createElement('option');
+                option.value = client;
+                option.textContent = client;
+                clientFilter.appendChild(option);
+            });
+        }
+
+        function updateProjectFilter() {
+            const projectFilter = document.getElementById('projectFilter');
+            const projects = new Set();
+            
+            // Get all unique projects from tasks
+            document.querySelectorAll('#taskTable tbody tr').forEach(row => {
+                const projectInput = row.cells[9].querySelector("input");
+                if (projectInput && projectInput.value.trim()) {
+                    projects.add(projectInput.value.trim());
+                }
+            });
+
+            // Clear existing options except the first one
+            while (projectFilter.options.length > 1) {
+                projectFilter.remove(1);
+            }
+
+            // Add project options
+            Array.from(projects).sort().forEach(project => {
+                const option = document.createElement('option');
+                option.value = project;
+                option.textContent = project;
+                projectFilter.appendChild(option);
+            });
+        }
+
+        function filterTasks() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const clientFilter = document.getElementById('clientFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const projectFilter = document.getElementById('projectFilter').value;
+            const startDate = document.getElementById('filterStartDate').value;
+            const endDate = document.getElementById('filterEndDate').value;
+
+            const rows = document.querySelectorAll('#taskTable tr');
+            rows.forEach(row => {
+                const taskName = row.cells[0].querySelector("input").value.toLowerCase();
+                const client = row.cells[8].querySelector("input").value.toLowerCase();
+                const project = row.cells[9].querySelector("input").value.toLowerCase();
+                const status = row.cells[6].querySelector("select").value.toLowerCase();
+                const date = row.cells[7].querySelector("input").value;
+
+                const matchesSearch = taskName.includes(searchInput) || 
+                                    client.includes(searchInput) || 
+                                    project.includes(searchInput);
+                const matchesClient = !clientFilter || client === clientFilter.toLowerCase();
+                const matchesProject = !projectFilter || project === projectFilter.toLowerCase();
+                const matchesStatus = !statusFilter || status === statusFilter.toLowerCase();
+                const matchesDate = (!startDate || date >= startDate) && (!endDate || date <= endDate);
+
+                row.style.display = matchesSearch && matchesClient && matchesStatus && matchesProject && matchesDate ? '' : 'none';
+            });
+
+            // Update summary with filtered data
+            updateFilteredSummary();
+        }
+
+        // Initialize filters when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateClientFilter();
+            updateProjectFilter();
+        });
+
+        // Update filters when tasks are modified
+        document.getElementById('taskTable').addEventListener('input', function() {
+            updateClientFilter();
+            updateProjectFilter();
+        });
+
+        // Add auto-save functionality
+        function setupAutoSave() {
+            // Save when client info is updated
+            document.getElementById('clientDetails').addEventListener('change', function() {
+                saveDataToLocal();
+                savePaymentData();
+            });
+
+            // Save when payment is added or deleted
+            document.getElementById('paymentTable').addEventListener('change', function() {
+                savePaymentData();
+            });
+
+            // Save periodically (every 30 seconds)
+            setInterval(function() {
+                saveDataToLocal();
+                savePaymentData();
+            }, 30000);
+        }
+
+        function savePaymentData() {
+            try {
+                const clientsData = {};
+                Object.keys(clients).forEach(clientName => {
+                    if (clients[clientName]) {
+                        const totalPaid = clients[clientName].payments ? 
+                            clients[clientName].payments.reduce((total, payment) => total + payment.amount, 0) : 0;
+                        
+                        clientsData[clientName] = {
+                            totalAmount: clients[clientName].totalAmount || 0,
+                            paidAmount: totalPaid,
+                            payments: clients[clientName].payments || [],
+                            lastUpdated: new Date().toISOString()
+                        };
+                    }
+                });
+                localStorage.setItem('clientsData', JSON.stringify(clientsData));
+            } catch (e) {
+                console.error('Error saving payment data:', e);
+            }
+        }
+
+        function loadPaymentData() {
+            try {
+                const savedClientsData = localStorage.getItem('clientsData');
+                if (savedClientsData) {
+                    const parsedData = JSON.parse(savedClientsData);
+                    Object.keys(parsedData).forEach(clientName => {
+                        clients[clientName] = {
+                            totalAmount: parsedData[clientName].totalAmount || 0,
+                            paidAmount: parsedData[clientName].paidAmount || 0,
+                            payments: parsedData[clientName].payments || [],
+                            lastUpdated: parsedData[clientName].lastUpdated
+                        };
+                    });
+                    updateClientDropdown();
+                    
+                    const selectedClient = document.getElementById('clientDropdown').value;
+                    if (selectedClient) {
+                        updatePaymentHistory(selectedClient);
+                        updateClientInfo();
+                    }
+                }
+            } catch (e) {
+                console.error('Error loading payment data:', e);
+                clients = {};
+            }
+        }
+
+        // Add status check when ETA is changed
+        document.addEventListener('change', function(event) {
+            if (event.target && event.target.type === 'date' && event.target.closest('#taskTable')) {
+                updateTaskStatus();
+                applyStatusColors();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initial status check
+            updateTaskStatus();
+        });
+
+        // Add status change handler for color updates
+        document.addEventListener('change', function(event) {
+            if (event.target && event.target.tagName === 'SELECT' && event.target.closest('#taskTable')) {
+                const statusSelect = event.target;
+                const row = statusSelect.closest('tr');
+                const feedbackInput = row.cells[10].querySelector("input");
+                
+                statusSelect.style.color = '';
+                
+                if (statusSelect.value === 'delayed') {
+                    statusSelect.style.color = 'red';
+                } else if (statusSelect.value === 'approve') {
+                    statusSelect.style.color = 'green';
+                    // Clear feedback when status is changed to approve
+                    if (feedbackInput) {
+                        feedbackInput.value = '';
+                    }
+                } else if (statusSelect.value === 'kb') {
+                    statusSelect.style.color = '#FFA500';
+                }
+            }
+        });
+
+        // Add this to ensure colors are applied after data is loaded
+        window.addEventListener('load', function() {
+            // Wait a short moment to ensure all data is loaded
+            setTimeout(function() {
+                updateTaskStatus();
+                applyStatusColors();
+            }, 100);
+        });
+
+        function updateClientFilterDropdown() {
+            const clientFilter = document.getElementById('clientFilter');
+            const clients = new Set();
+
+            // Collect unique client names from the task table
+            document.querySelectorAll('#taskTable tr').forEach(row => {
+                const clientInput = row.cells[8].querySelector('input');
+                if (clientInput && clientInput.value.trim()) {
+                    clients.add(clientInput.value.trim());
+                }
+            });
+
+            // Clear existing options except the first one
+            clientFilter.innerHTML = '<option value="">Filter by Client</option>';
+            Array.from(clients).sort().forEach(client => {
+                const option = document.createElement('option');
+                option.value = client;
+                option.textContent = client;
+                clientFilter.appendChild(option);
+            });
+        }
+
+        function filterTasksByClient() {
+            const selectedClient = document.getElementById('clientFilter').value.toLowerCase();
+            document.querySelectorAll('#taskTable tr').forEach(row => {
+                const clientName = row.cells[8].querySelector('input').value.toLowerCase();
+                row.style.display = selectedClient === '' || clientName === selectedClient ? '' : 'none';
+            });
+        }
+
+        // Update the client filter dropdown whenever the task table changes
+        document.addEventListener('DOMContentLoaded', updateClientFilterDropdown);
+        document.getElementById('taskTable').addEventListener('input', updateClientFilterDropdown);
+
+        function downloadUserGuide() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Page 1: Cover Page
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(24);
+            doc.text("Prodify User Guide", 105, 40, { align: "center" });
+
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "normal");
+            doc.text("Version: 1.0.0", 105, 60, { align: "center" });
+            doc.text("System Requirements: Modern Browser, JavaScript Enabled", 105, 70, { align: "center" });
+
+            doc.setFontSize(12);
+            doc.text("Developed by Farooque", 105, 90, { align: "center" });
+            doc.text("For support, contact: support@prodify.com", 105, 100, { align: "center" });
+
+            doc.addPage();
+
+            // Page 2: Key Features
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("Key Features", 20, 20);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(12);
+            const features = [
+                "Track VFX Roto Prep productivity with ease.",
+                "Generate invoices and summaries for clients.",
+                "Manage tasks with detailed breakdowns.",
+                "Visualize monthly earnings with charts.",
+                "Backup and restore data seamlessly.",
+                "Keyboard shortcuts for faster workflow."
+            ];
+            features.forEach((feature, index) => {
+                doc.text(`- ${feature}`, 20, 30 + index * 10);
+            });
+
+            doc.addPage();
+
+            // Page 3: Interface Overview
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("Interface Overview", 20, 20);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(12);
+            doc.text("Below is an example of the Prodify interface:", 20, 30);
+            doc.addImage("https://via.placeholder.com/400x200", "JPEG", 20, 40, 170, 85); // Placeholder image
+
+            doc.addPage();
+
+            // Page 4: Keyboard Shortcuts
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("Keyboard Shortcuts", 20, 20);
+
+            doc.setFont("helvetica", "normal");
+            const shortcuts = [
+                ["Space", "Add a new task"],
+                ["Alt + V", "Duplicate the last task"],
+                ["Ctrl + S", "Save data"],
+                ["Ctrl + F", "Search tasks"],
+                ["Alt + Click", "Delete a task"]
+            ];
+            doc.autoTable({
+                head: [["Shortcut", "Description"]],
+                body: shortcuts,
+                startY: 30,
+                theme: "grid",
+                headStyles: { fillColor: [54, 162, 235] },
+                styles: {
+                    fontSize: 10,
+                    cellPadding: 2
+                },
+                columnStyles: {
+                    0: { cellWidth: 30 },
+                    1: { cellWidth: 15 },
+                    2: { cellWidth: 15 },
+                    3: { cellWidth: 20 },
+                    4: { cellWidth: 20 },
+                    5: { cellWidth: 30 },
+                    6: { cellWidth: 30 }
+                }
+            });
+
+            doc.addPage();
+
+            // Page 5: Workflow Visualization
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("Workflow Visualization", 20, 20);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(12);
+            doc.text("The following diagram illustrates the typical workflow in Prodify:", 20, 30);
+            doc.addImage("https://via.placeholder.com/400x200", "JPEG", 20, 40, 170, 85); // Placeholder workflow diagram
+
+            doc.addPage();
+
+            // Page 6: Support Information
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(18);
+            doc.text("Support Information", 20, 20);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(12);
+            doc.text("For any issues or inquiries, please contact:", 20, 30);
+            doc.text("Email: support@prodify.com", 20, 40);
+            doc.text("Website: www.prodify.com", 20, 50);
+
+            // Save the PDF
+            doc.save("Prodify_User_Guide.pdf");
+        }
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA1pNGzzkk43oo4LqgP3SKTr1SFdgtmLFc",
+            authDomain: "prodify-e670b.firebaseapp.com",
+            projectId: "prodify-e670b",
+            storageBucket: "prodify-e670b.firebasestorage.app",
+            messagingSenderId: "108802943037",
+            appId: "1:108802943037:web:036bd7a93695405d266254",
+            measurementId: "G-NQCYNN1CHP"
+        };
+
+        // Initialize Firebase
+        const app = firebase.initializeApp(firebaseConfig);
+        const analytics = firebase.analytics();
+        const database = firebase.database();
+
+        // Example: Save task data
+        function saveTask() {
+            const taskRef = database.ref("tasks").push(); // auto-create unique ID
+            taskRef.set({
+                name: "Ashraf",
+                frames: 120,
+                rate: "Per Bid",
+                amount: 300,
+                date: new Date().toLocaleString()
+            });
+            alert("✅ Task Saved!");
+        }
+
+        // Confirmation
+        console.log("✅ Firebase Connected!");
+    </script>
+    <footer style="text-align: center; margin-top: 20px;">
+        Developed by FPP
+    </footer>
+</body>
+</html>
